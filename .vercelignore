@@ -1,0 +1,12 @@
+qa
+agent
+verification
+docs
+scripts
+.github
+dist
+*.log
+.env*
+.env
+.env.*
+.env.local

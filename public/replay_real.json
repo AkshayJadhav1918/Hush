@@ -1,0 +1,14 @@
+{
+  "mode": "mocked",
+  "label": "Simulated desktop",
+  "environment": "Simulated desktop",
+  "run_id": "20261026-071521",
+  "events": [
+    {
+      "t": 0.004,
+      "step": 1,
+      "event": "run_start",
+      "summary": "Run started: an idea"
+    }
+  ]
+}

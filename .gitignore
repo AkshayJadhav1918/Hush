@@ -1,0 +1,35 @@
+node_modules
+dist
+*.log
+workspace/
+__pycache__/
+.DS_Store
+.pytest_cache/
+qa/**/*.png
+
+.vercel
+
+# Environment & Secrets
+.env
+.env.*
+.env.local
+
+# Virtual environments
+.venv/
+venv/
+
+# Agent runs and workspaces
+agent/runs/
+agent/workspace/
+
+# Verification & Audit screenshots
+verification/shots/
+verification/doctor_*.json
+docs/audit/shots/
+
+# IDE & OS metadata
+.vscode/
+.idea/
+Thumbs.db
+agent/config/settings.json
+verification/selftest_*.json
