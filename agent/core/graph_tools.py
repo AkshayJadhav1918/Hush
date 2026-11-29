@@ -1,4 +1,5 @@
 """Graphify code knowledge graph tools."""
+
 from __future__ import annotations
 
 import hashlib
@@ -60,11 +61,7 @@ class GraphTools:
             self._graphify("cluster-only", ".", "--no-label"),
             self._graphify("export", "html"),
         ]
-        return (
-            "\n".join(out)
-            + "\nGraph HTML: "
-            + os.path.join(self.project_dir, "graphify-out", "graph.html")
-        )
+        return "\n".join(out) + "\nGraph HTML: " + os.path.join(self.project_dir, "graphify-out", "graph.html")
 
     def graph_update(self) -> str:
         """Refresh the code graph and detect stalls across build rounds."""
@@ -80,10 +77,7 @@ class GraphTools:
                     self.state.graph_stalls = 0
                 self.state.graph_last_hash = h
                 if self.state.graph_stalls >= 2:
-                    alert_msg = (
-                        "The code graph has not changed for 2 rounds in a row. "
-                        "The build may be stuck."
-                    )
+                    alert_msg = "The code graph has not changed for 2 rounds in a row. The build may be stuck."
                     if self.notifier:
                         reply = self.notifier.ask_human(alert_msg)
                         out += f"\n[!] ATTENTION: {alert_msg}\n{reply}"

@@ -1,4 +1,5 @@
 """Scripted DemoWorld environment implementing the Desktop protocol."""
+
 from __future__ import annotations
 
 import time
@@ -42,15 +43,20 @@ class DemoWorld:
         if render is None:
             try:
                 from core.demo.screens import render_screen
+
                 render = render_screen
             except ImportError:
+
                 def render(app, state):
                     return b""
+
         if write_files is None:
             try:
                 from core.demo.project_files import write_round
+
                 write_files = write_round
             except ImportError:
+
                 def write_files(pdir, r):
                     return None
 

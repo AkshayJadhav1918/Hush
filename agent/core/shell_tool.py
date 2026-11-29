@@ -1,4 +1,5 @@
 """Shell execution tool bounded by command safety and project directory."""
+
 from __future__ import annotations
 
 import os
@@ -75,9 +76,12 @@ class ShellTool:
             if not os.path.isdir(target):
                 return f"Not a folder: {target_rel}"
             names = sorted(os.listdir(target))
-            return "\n".join(n + ("/" if os.path.isdir(os.path.join(target, n)) else "") for n in names)[
-                -MAX_OUTPUT_CHARS:
-            ] or "(empty folder)"
+            return (
+                "\n".join(n + ("/" if os.path.isdir(os.path.join(target, n)) else "") for n in names)[
+                    -MAX_OUTPUT_CHARS:
+                ]
+                or "(empty folder)"
+            )
         if name == "type":
             if not plain:
                 return "type needs a file name"

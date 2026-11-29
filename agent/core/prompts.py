@@ -1,4 +1,5 @@
 """System prompts and bootstrap templates for orchestrating the Hush build pipeline."""
+
 from __future__ import annotations
 
 CLAUDE_BOOTSTRAP = """You are the architect and prompt-writer for an automated build pipeline.
@@ -56,30 +57,30 @@ PLAYBOOK
 
 DEMO_NOTE = """NOTE: You are operating in a simulated demo environment. The screen displays mock applications and visual shortcuts (e.g. [F1], [F2]). Use these controls to complete the build workflow."""
 
-PROMPT_TOOLS: frozenset[str] = frozenset({
-    "finish",
-    "graph_build",
-    "graph_explain",
-    "graph_path",
-    "graph_query",
-    "graph_report",
-    "graph_update",
-    "notify_human",
-    "open_app",
-    "open_url",
-    "paste_artifact",
-    "read_clipboard",
-    "report_limit",
-    "run_cmd",
-    "save_artifact",
-    "screenshot",
-    "wait",
-})
+PROMPT_TOOLS: frozenset[str] = frozenset(
+    {
+        "finish",
+        "graph_build",
+        "graph_explain",
+        "graph_path",
+        "graph_query",
+        "graph_report",
+        "graph_update",
+        "notify_human",
+        "open_app",
+        "open_url",
+        "paste_artifact",
+        "read_clipboard",
+        "report_limit",
+        "run_cmd",
+        "save_artifact",
+        "screenshot",
+        "wait",
+    }
+)
 
 
-def build_first_message(
-    idea: str, demo: bool = False, playbook: str | None = None, browser: bool = False
-) -> str:
+def build_first_message(idea: str, demo: bool = False, playbook: str | None = None, browser: bool = False) -> str:
     """Build the initial prompt message for the orchestrator.
 
     ``playbook`` overrides the default ``SYSTEM_PLAYBOOK`` (used for custom pipelines).
@@ -96,10 +97,7 @@ def build_first_message(
         parts.append(f"User idea: {idea}\nStart now. Take a screenshot first.")
         return "\n\n".join(parts)
     bootstrap_formatted = CLAUDE_BOOTSTRAP.format(idea=idea)
-    parts.append(
-        "BOOTSTRAP prompt to paste into Claude (fill-in already done):\n<<<\n"
-        f"{bootstrap_formatted}\n>>>"
-    )
+    parts.append(f"BOOTSTRAP prompt to paste into Claude (fill-in already done):\n<<<\n{bootstrap_formatted}\n>>>")
     parts.append(f"User idea: {idea}\nStart now. Take a screenshot first.")
     return "\n\n".join(parts)
 
@@ -125,4 +123,3 @@ def requires_human_escalation(text: str) -> bool:
     """Return True if text implies credential request, auth gate, or destructive action."""
     low = text.lower()
     return any(trigger in low for trigger in ESCALATION_TRIGGERS)
-

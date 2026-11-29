@@ -1,4 +1,5 @@
 """Tool schema definitions and function declarations for Google GenAI."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -287,10 +288,7 @@ TOOL_NAMES: Any = _ToolNamesCaller()
 
 def _uppercase_types(val: Any) -> Any:
     if isinstance(val, dict):
-        return {
-            k: (v.upper() if k == "type" and isinstance(v, str) else _uppercase_types(v))
-            for k, v in val.items()
-        }
+        return {k: (v.upper() if k == "type" and isinstance(v, str) else _uppercase_types(v)) for k, v in val.items()}
     if isinstance(val, list):
         return [_uppercase_types(i) for i in val]
     return val
@@ -308,11 +306,13 @@ def build_tools(switch_enabled: bool = False, browser_enabled: bool = False) -> 
         types.FunctionDeclaration(
             name=name,
             description=meta[name]["description"],
-            parameters=_uppercase_types({
-                "type": "object",
-                "properties": meta[name]["properties"],
-                "required": meta[name]["required"],
-            }),
+            parameters=_uppercase_types(
+                {
+                    "type": "object",
+                    "properties": meta[name]["properties"],
+                    "required": meta[name]["required"],
+                }
+            ),
         )
         for name in names
     ]

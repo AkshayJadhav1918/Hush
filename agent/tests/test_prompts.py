@@ -1,4 +1,5 @@
 """Unit tests for system prompts and prompt builders."""
+
 from __future__ import annotations
 
 import re
@@ -149,4 +150,3 @@ def test_mandatory_escalation_rules_and_safety_guardrails() -> None:
     assert requires_human_escalation("Claude reply: NEEDS_HUMAN: approval needed") is True
     assert requires_human_escalation("run command: rm -rf /") is True
     assert requires_human_escalation("Normal status message: build complete") is False
-

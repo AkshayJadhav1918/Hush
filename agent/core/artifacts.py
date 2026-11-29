@@ -1,4 +1,5 @@
 """Artifact management and run resumption for Hush agent."""
+
 import hashlib
 import os
 import re
@@ -81,11 +82,7 @@ def list_artifacts(run_dir: str) -> list[str]:
 
 def build_resume_message(idea: str, artifacts: list[str], state: Any) -> str:
     """Generate prompt text resuming an interrupted run."""
-    build_nums = [
-        int(m.group(1))
-        for name in artifacts
-        if (m := re.match(r"^build_prompt_([1-9])$", name))
-    ]
+    build_nums = [int(m.group(1)) for name in artifacts if (m := re.match(r"^build_prompt_([1-9])$", name))]
 
     if build_nums:
         highest_build = max(build_nums)
@@ -136,7 +133,9 @@ def build_resume_message(idea: str, artifacts: list[str], state: Any) -> str:
     )
 
 
-SNAPSHOT_SKIP_DIRS = frozenset({".git", "node_modules", "__pycache__", "graphify-out", ".venv", "venv", "dist", "build"})
+SNAPSHOT_SKIP_DIRS = frozenset(
+    {".git", "node_modules", "__pycache__", "graphify-out", ".venv", "venv", "dist", "build"}
+)
 
 
 def snapshot_text(project_dir: str, graph_report: str = "", max_files: int = 200) -> str:

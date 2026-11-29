@@ -1,4 +1,5 @@
 """Model client for interacting with Gemini API with backoff retry and audit logging."""
+
 from __future__ import annotations
 
 import os
@@ -148,11 +149,15 @@ class ModelClient:
         except Exception as e:
             if self.fallback_model and self.fallback_model != self.model_name:
                 if self.audit:
-                    self.audit.log("model_fallback", from_model=self.model_name, to_model=self.fallback_model, error=str(e)[:200])
+                    self.audit.log(
+                        "model_fallback", from_model=self.model_name, to_model=self.fallback_model, error=str(e)[:200]
+                    )
                 try:
                     content, resp = _call_for_model(self.fallback_model)
                     self.last_usage = extract_usage(resp)
                     return content
                 except Exception as fb_err:
-                    raise ModelUnavailable(f"Both primary ({self.model_name}) and fallback ({self.fallback_model}) models failed: {fb_err}") from fb_err
+                    raise ModelUnavailable(
+                        f"Both primary ({self.model_name}) and fallback ({self.fallback_model}) models failed: {fb_err}"
+                    ) from fb_err
             raise ModelUnavailable(f"Model generation failed after backoff retries: {e}") from e

@@ -1,4 +1,5 @@
 """Unit tests for DemoWorld desktop protocol and scripted flow."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -49,6 +50,7 @@ def test_funcs_returns_standard_desktop_tools(tmp_path: Any) -> None:
 
 def test_protocol_methods_return_expected_types(tmp_path: Any) -> None:
     """Verify Desktop protocol methods return expected types and signatures."""
+
     def mock_render(app, state):
         return b"mock_png_data"
 

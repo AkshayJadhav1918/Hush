@@ -1,4 +1,5 @@
 """Real desktop test: 5,000-character clipboard text round-trip."""
+
 import random
 import string
 

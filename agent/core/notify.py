@@ -1,4 +1,5 @@
 """Mobile push notifications and human intervention gating."""
+
 from __future__ import annotations
 
 import secrets
@@ -12,14 +13,16 @@ SECURITY_NOTICE: str = (
     "random topic or a self-hosted instance with authentication tokens (I-012)."
 )
 
-DEFAULT_PUBLIC_TOPICS: frozenset[str] = frozenset({
-    "hush",
-    "default",
-    "test",
-    "alerts",
-    "notifications",
-    "hush-agent",
-})
+DEFAULT_PUBLIC_TOPICS: frozenset[str] = frozenset(
+    {
+        "hush",
+        "default",
+        "test",
+        "alerts",
+        "notifications",
+        "hush-agent",
+    }
+)
 
 
 def generate_random_topic(prefix: str = "hush") -> str:

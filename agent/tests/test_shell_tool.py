@@ -1,4 +1,5 @@
 """Unit tests for bounded shell tool execution."""
+
 import subprocess
 from pathlib import Path
 from unittest.mock import MagicMock
@@ -117,9 +118,7 @@ def test_none_output_returns_no_output_placeholder() -> None:
 def test_timeout_returns_clean_message() -> None:
     """Verify TimeoutExpired exception returns clean timeout string."""
     project_dir = "/valid/project/dir"
-    mock_run = MagicMock(
-        side_effect=subprocess.TimeoutExpired(cmd="git status", timeout=DEFAULT_TIMEOUT)
-    )
+    mock_run = MagicMock(side_effect=subprocess.TimeoutExpired(cmd="git status", timeout=DEFAULT_TIMEOUT))
     run_cmd = make_run_cmd(project_dir, run=mock_run)
 
     result = run_cmd("git status")
@@ -163,7 +162,6 @@ def test_shell_tool_tracks_active_processes_and_cleans_up(monkeypatch: pytest.Mo
     tool.cleanup()
     mock_proc.terminate.assert_called_once()
     assert tool.active_processes == []
-
 
 
 def test_no_shell_is_ever_used(tmp_path: Path) -> None:

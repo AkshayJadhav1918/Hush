@@ -1,4 +1,5 @@
 """Environment diagnostic doctor for Hush real desktop automation."""
+
 from __future__ import annotations
 
 import ctypes
@@ -50,9 +51,10 @@ def _check_packages() -> dict[str, Any]:
     ]
     missing = []
     import importlib.util
+
     for mod_name, pkg_name in required:
         try:
-            top_mod = mod_name.split('.')[0]
+            top_mod = mod_name.split(".")[0]
             spec = importlib.util.find_spec(top_mod)
             if spec is None:
                 missing.append(pkg_name)
@@ -81,14 +83,16 @@ def _check_gemini_api(timeout_seconds: int = 10) -> dict[str, Any]:
             "name": "Gemini API Credentials",
             "status": "FAIL",
             "detail": "GEMINI_API_KEY environment variable is not set",
-            "fix_hint": "Set your key in Windows: setx GEMINI_API_KEY \"your_key\"",
+            "fix_hint": 'Set your key in Windows: setx GEMINI_API_KEY "your_key"',
         }
 
     # Attempt a minimal test query without logging or printing the key
     try:
         from google import genai
+
         client = genai.Client(api_key=key.strip())
         from core.constants import DEFAULT_MODEL
+
         response = client.models.generate_content(
             model=DEFAULT_MODEL,
             contents="Hello! Reply with OK.",
@@ -130,10 +134,11 @@ def _check_ntfy() -> dict[str, Any]:
             "name": "Push Notifications (ntfy.sh)",
             "status": "WARN",
             "detail": "NTFY_TOPIC is unset; mobile push notifications disabled",
-            "fix_hint": "Optional: setx NTFY_TOPIC \"your-private-topic\"",
+            "fix_hint": 'Optional: setx NTFY_TOPIC "your-private-topic"',
         }
     try:
         import requests
+
         res = requests.post(
             f"https://ntfy.sh/{topic.strip()}",
             data=b"Hush Doctor probe test",
@@ -168,6 +173,7 @@ def _check_display_and_dpi() -> tuple[dict[str, Any], dict[str, Any]]:
 
     try:
         import pyautogui
+
         size = pyautogui.size()
         width, height = size.width, size.height
         res_detail = f"{width}x{height} resolution"
@@ -206,7 +212,7 @@ def _check_display_and_dpi() -> tuple[dict[str, Any], dict[str, Any]]:
     monitor_count = 1
     if sys.platform == "win32":
         try:
-            monitor_count = ctypes.windll.user32.GetSystemMetrics(80) # SM_CMONITORS
+            monitor_count = ctypes.windll.user32.GetSystemMetrics(80)  # SM_CMONITORS
         except Exception:
             monitor_count = 1
 
@@ -285,6 +291,7 @@ def _check_graphify() -> dict[str, Any]:
     uv_path = shutil.which("uv")
     if uv_path:
         import subprocess
+
         try:
             res = subprocess.run([uv_path, "tool", "list"], capture_output=True, text=True, timeout=5)
             if "graphify" in res.stdout.lower():
@@ -308,6 +315,7 @@ def _check_graphify() -> dict[str, Any]:
 def _check_clipboard() -> dict[str, Any]:
     try:
         import pyperclip
+
         original = ""
         try:
             original = pyperclip.paste()
@@ -383,6 +391,7 @@ def _check_keyboard_hook() -> dict[str, Any]:
 def _check_pyautogui_failsafe() -> dict[str, Any]:
     try:
         import pyautogui
+
         if pyautogui.FAILSAFE is True:
             return {
                 "name": "Mouse-Corner Hardware Failsafe",
@@ -449,7 +458,7 @@ def _check_antigravity() -> dict[str, Any]:
 def _check_disk_space(project_dir: str) -> dict[str, Any]:
     try:
         usage = shutil.disk_usage(project_dir)
-        free_gb = usage.free / (1024 ** 3)
+        free_gb = usage.free / (1024**3)
         if free_gb >= 2.0:
             return {
                 "name": "Available Disk Space",

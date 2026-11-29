@@ -1,4 +1,5 @@
 """Subprocess supervisor for a single Hush orchestrator run."""
+
 from __future__ import annotations
 
 import collections

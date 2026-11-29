@@ -1,4 +1,5 @@
 """Tests for the browser driver, Antigravity driver and run supervisor (no real browser or IDE)."""
+
 import threading
 from typing import Any
 
@@ -279,5 +280,8 @@ def test_selftest_tool_checks(monkeypatch):
     monkeypatch.setattr(b, "find_chrome_binary", lambda: "C:/chrome.exe")
     results = {r.name: r for r in st.check_tools()}
     assert results["chrome installed"].status == st.PASS
-    assert results["antigravity installed"].status == st.FAIL and "Install Antigravity" in results["antigravity installed"].hint
+    assert (
+        results["antigravity installed"].status == st.FAIL
+        and "Install Antigravity" in results["antigravity installed"].hint
+    )
     assert results["graphify installed"].status == st.FAIL

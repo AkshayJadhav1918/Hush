@@ -1,4 +1,5 @@
 """Loop breaker and static screen detection."""
+
 from __future__ import annotations
 
 import io
@@ -8,16 +9,18 @@ DEFAULT_SAME_THRESHOLD: int = 3
 DEFAULT_WAIT_THRESHOLD: int = 15
 DEFAULT_MAX_DISTANCE: int = 4
 
-ACT_ACTIONS: frozenset[str] = frozenset({
-    "click",
-    "press_keys",
-    "paste_text",
-    "paste_artifact",
-    "open_app",
-    "open_url",
-    "focus_window",
-    "scroll",
-})
+ACT_ACTIONS: frozenset[str] = frozenset(
+    {
+        "click",
+        "press_keys",
+        "paste_text",
+        "paste_artifact",
+        "open_app",
+        "open_url",
+        "focus_window",
+        "scroll",
+    }
+)
 
 
 def action_kind(tool_name: str) -> str:
@@ -101,7 +104,9 @@ class LoopBreaker:
             if last_action_kind == "act":
                 self.cycle_count += 1
                 if self.cycle_count >= self.same_threshold:
-                    return f"Alternating screen cycle detected across {self.cycle_count} consecutive interactive actions."
+                    return (
+                        f"Alternating screen cycle detected across {self.cycle_count} consecutive interactive actions."
+                    )
             self.same_count = 0
             self.wait_count = 0
             return None

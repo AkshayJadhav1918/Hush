@@ -1,4 +1,5 @@
 """Browser automation driver for Claude and Gemini via Chrome CDP and Playwright."""
+
 from __future__ import annotations
 
 import json
@@ -91,6 +92,7 @@ class BrowserDriver:
 
         try:
             from playwright.sync_api import sync_playwright
+
             self._playwright = sync_playwright().start()
             self._browser = self._playwright.chromium.connect_over_cdp(f"http://127.0.0.1:{self.port}")
             return self._browser
@@ -160,8 +162,7 @@ class BrowserDriver:
 
         if is_logged_out and self.ask_human:
             prompt = (
-                f"Please log in to {app.title()} in the Hush Chrome browser window, "
-                "then press Enter to continue..."
+                f"Please log in to {app.title()} in the Hush Chrome browser window, then press Enter to continue..."
             )
             self.ask_human(prompt)
             # Re-check login
@@ -309,8 +310,7 @@ class BrowserDriver:
         # Timeout reached -> request operator attention
         if self.ask_human:
             reply = self.ask_human(
-                f"{app.title()} has been generating for {int(timeout / 60)} minutes. "
-                "Has it completed? [y/N]: "
+                f"{app.title()} has been generating for {int(timeout / 60)} minutes. Has it completed? [y/N]: "
             )
             return reply.strip().lower() in ("y", "yes")
         return False
@@ -432,4 +432,3 @@ def run_doctor_ui() -> int:
         return 0
     finally:
         driver.close()
-

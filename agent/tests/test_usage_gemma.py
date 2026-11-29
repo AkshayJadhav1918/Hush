@@ -1,4 +1,5 @@
 """Unit tests for Gemma/GenAI model client usage tracking."""
+
 from __future__ import annotations
 
 from typing import Any

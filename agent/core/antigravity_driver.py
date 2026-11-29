@@ -1,4 +1,5 @@
 """Antigravity IDE desktop driver and coordinate calibration."""
+
 from __future__ import annotations
 
 import json
@@ -13,9 +14,7 @@ CALIBRATION_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "calibration.json"
 )
 
-DEFAULT_ANTIGRAVITY_PATH = os.path.expandvars(
-    r"%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe"
-)
+DEFAULT_ANTIGRAVITY_PATH = os.path.expandvars(r"%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe")
 
 
 def load_calibration() -> dict[str, Any]:
@@ -129,8 +128,7 @@ class AntigravityDriver:
 
         if self.ask_human:
             reply = self.ask_human(
-                "Antigravity build has been running for 10 minutes. "
-                "Has it finished generating code? [y/N]: "
+                "Antigravity build has been running for 10 minutes. Has it finished generating code? [y/N]: "
             )
             return reply.strip().lower() in ("y", "yes")
         return False

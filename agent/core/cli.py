@@ -1,4 +1,5 @@
 """Command line interface and entrypoint orchestration for Hush."""
+
 from __future__ import annotations
 
 import argparse
@@ -167,6 +168,7 @@ def main(
 
     if getattr(args, "doctor", False):
         from core.doctor import run_doctor
+
         project_dir = resolve_project_dir("real", "")
         repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         verification_dir = os.path.join(repo_root, "verification")
@@ -175,20 +177,24 @@ def main(
 
     if getattr(args, "doctor_ui", False):
         from core.browser_driver import run_doctor_ui
+
         return int(run_doctor_ui())
 
     if getattr(args, "calibrate", False):
         from core.antigravity_driver import run_calibration
+
         return int(run_calibration())
 
     print(f"PROVIDER: {provider} / {model_name}")
 
     if getattr(args, "selftest", None):
         from core.selftest import run_selftest
+
         return int(run_selftest(args.selftest))
 
     if mode == "real":
         from core.dpi import make_dpi_aware
+
         print(f"DISPLAY: {make_dpi_aware()}")
 
     real_workflow = mode == "real" and not getattr(args, "plan_only", False)
@@ -231,13 +237,8 @@ def main(
             return EXIT_ERROR
 
         arts = list_artifacts(run_dir)
-        first_message = (
-            f"{playbook or SYSTEM_PLAYBOOK}\n\n"
-            f"{build_resume_message(state.idea, arts, state)}"
-        )
-        audit = AuditLog(
-            run_dir, run_id, mode=mode, log_text=args.log_text
-        )
+        first_message = f"{playbook or SYSTEM_PLAYBOOK}\n\n{build_resume_message(state.idea, arts, state)}"
+        audit = AuditLog(run_dir, run_id, mode=mode, log_text=args.log_text)
         audit.log("resumed", run_id=run_id, step=state.step)
     else:
         idea_text = " ".join(args.idea).strip()
@@ -264,12 +265,8 @@ def main(
 
             save_artifact(run_dir, "claude_bootstrap", CLAUDE_BOOTSTRAP.format(idea=idea_text))
 
-        first_message = build_first_message(
-            idea_text, demo=args.demo, playbook=playbook, browser=(mode == "real")
-        )
-        audit = AuditLog(
-            run_dir, run_id, mode=mode, log_text=args.log_text
-        )
+        first_message = build_first_message(idea_text, demo=args.demo, playbook=playbook, browser=(mode == "real"))
+        audit = AuditLog(run_dir, run_id, mode=mode, log_text=args.log_text)
         audit.log("run_start", idea=idea_text, mode=mode, provider=provider, model=model_name)
 
     project_dir = resolve_project_dir(mode, run_dir)
@@ -324,9 +321,7 @@ def main(
 
             profiles = parse_profiles(os.getenv("HUSH_CHROME_PROFILES"))
             switcher = AccountSwitcher(profiles, audit=audit)
-            confirmed = switcher.confirm(
-                accepted_flag=args.i_accept_account_switch_terms
-            )
+            confirmed = switcher.confirm(accepted_flag=args.i_accept_account_switch_terms)
             if not confirmed:
                 print("Account switching terms declined.")
                 return EXIT_ERROR

@@ -1,4 +1,5 @@
 """Unit tests for synthetic demo screen rendering."""
+
 from __future__ import annotations
 
 import io

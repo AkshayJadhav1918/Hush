@@ -1,4 +1,5 @@
 """Real desktop test: Notepad open, paste text, read back, and close cleanly."""
+
 import subprocess
 import time
 
@@ -22,8 +23,7 @@ def test_real_desktop_notepad_interaction() -> None:
 
     # Find running Notepad process PID
     notepad_pids = [
-        p.pid for p in psutil.process_iter(["name", "pid"])
-        if p.info["name"] and "notepad" in p.info["name"].lower()
+        p.pid for p in psutil.process_iter(["name", "pid"]) if p.info["name"] and "notepad" in p.info["name"].lower()
     ]
 
     try:
@@ -37,6 +37,7 @@ def test_real_desktop_notepad_interaction() -> None:
         rich_hwnd = None
 
         if hwnd:
+
             def enum_child_proc(h: int, lp: int) -> bool:
                 nonlocal rich_hwnd
                 cls = ctypes.create_unicode_buffer(256)
@@ -91,8 +92,7 @@ def test_real_desktop_notepad_interaction() -> None:
             window_text = buf.value
 
         assert (test_content in copied) or (test_content in window_text), (
-            f"Expected '{test_content}' in copied buffer or window text. "
-            f"Copied: '{copied}', Window: '{window_text}'"
+            f"Expected '{test_content}' in copied buffer or window text. Copied: '{copied}', Window: '{window_text}'"
         )
 
         detail = "Notepad opened, text pasted and verified via buffer on real Windows desktop."

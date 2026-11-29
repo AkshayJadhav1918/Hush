@@ -28,6 +28,7 @@ Operators and engineers must be aware of the following architectural boundaries:
    strictly wrapped in exception handlers. Any transient OS/ctypes errors are captured
    gracefully without causing silent thread death.
 """
+
 from __future__ import annotations
 
 import sys

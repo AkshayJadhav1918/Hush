@@ -1,4 +1,5 @@
 """Unit tests for the KillSwitch and fail-safe detection."""
+
 import threading
 from typing import Any
 
@@ -66,10 +67,10 @@ def test_partial_hotkeys_do_not_trip() -> None:
     """Verify incomplete hotkey combinations do not trip the kill switch."""
     incomplete_combos = [
         {VK_CONTROL: 0x8000, VK_MENU: 0x8000},  # Ctrl + Alt (no K)
-        {VK_MENU: 0x8000, VK_K: 0x8000},        # Alt + K (no Ctrl)
-        {VK_CONTROL: 0x8000, VK_K: 0x8000},     # Ctrl + K (no Alt)
-        {VK_CONTROL: 0x8000},                    # Only Ctrl
-        {},                                      # None
+        {VK_MENU: 0x8000, VK_K: 0x8000},  # Alt + K (no Ctrl)
+        {VK_CONTROL: 0x8000, VK_K: 0x8000},  # Ctrl + K (no Alt)
+        {VK_CONTROL: 0x8000},  # Only Ctrl
+        {},  # None
     ]
 
     for combo in incomplete_combos:

@@ -1,4 +1,5 @@
 """Constants and configuration paths for the Hush agent."""
+
 import os
 
 AGENT_DIR: str = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

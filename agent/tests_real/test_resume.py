@@ -1,4 +1,5 @@
 """Real desktop test: Mid-run interruption, atomic checkpoint saving, and --resume latest."""
+
 import os
 
 from google.genai import types
@@ -60,17 +61,22 @@ def test_real_desktop_resume_latest(tmp_path: any, monkeypatch: any) -> None:
     class DummyDesktop:
         def __init__(self, *args, **kwargs):
             pass
+
         def funcs(self):
             return {}
+
         def screenshot_png(self):
             import io
 
             from PIL import Image
+
             buf = io.BytesIO()
             Image.new("RGB", (1280, 720), color=(10, 20, 30)).save(buf, format="PNG")
             return buf.getvalue()
+
         def clipboard_full(self):
             return ""
+
         def paste_any(self, text, press_enter=False):
             return "ok"
 

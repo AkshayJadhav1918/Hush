@@ -1,4 +1,5 @@
 """Run state checkpointing and persistence utilities."""
+
 from __future__ import annotations
 
 import datetime
@@ -58,9 +59,7 @@ def save_checkpoint(run_dir: str, state: RunState) -> str:
     os.makedirs(run_dir, exist_ok=True)
     target_path = os.path.join(run_dir, "checkpoint.json")
 
-    fd, tmp_path = tempfile.mkstemp(
-        dir=run_dir, prefix="checkpoint_", suffix=".tmp", text=True
-    )
+    fd, tmp_path = tempfile.mkstemp(dir=run_dir, prefix="checkpoint_", suffix=".tmp", text=True)
     try:
         with open(fd, "w", encoding="utf-8") as f:
             json.dump(state.to_dict(), f, indent=2)

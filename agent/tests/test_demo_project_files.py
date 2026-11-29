@@ -1,4 +1,5 @@
 """Tests for core.demo.project_files module."""
+
 from __future__ import annotations
 
 import importlib

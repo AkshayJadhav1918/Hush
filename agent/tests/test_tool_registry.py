@@ -1,4 +1,5 @@
 """Unit tests for tool registry construction and dispatching."""
+
 from __future__ import annotations
 
 import os

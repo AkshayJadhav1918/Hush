@@ -1,4 +1,5 @@
 """Hush agent CLI entrypoint."""
+
 import sys
 
 from core.cli import main

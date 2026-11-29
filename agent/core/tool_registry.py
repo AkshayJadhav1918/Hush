@@ -1,4 +1,5 @@
 """Tool registry constructing function dispatcher for Hush orchestrator."""
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
@@ -70,9 +71,7 @@ def build_registry(ctx: RunContext, desktop: Desktop) -> dict[str, ToolFunc]:
                 return LIMIT_NOTED_MSG
 
         if mins <= 0:
-            return ctx.notifier.ask_human(
-                f"Usage limit reached for {app}. How long should I wait?"
-            )
+            return ctx.notifier.ask_human(f"Usage limit reached for {app}. How long should I wait?")
 
         from core.limits import wait_for_reset
 
@@ -86,7 +85,6 @@ def build_registry(ctx: RunContext, desktop: Desktop) -> dict[str, ToolFunc]:
 
     # 7. Account switching (only registered if switcher exists)
     if ctx.switcher is not None:
-
         switcher = ctx.switcher
 
         def _switch_account(app: str) -> str:

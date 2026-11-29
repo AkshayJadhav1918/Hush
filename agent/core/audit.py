@@ -1,4 +1,5 @@
 """Tamper-evident audit logging with secret redaction and hash chaining."""
+
 from __future__ import annotations
 
 import datetime
@@ -20,6 +21,7 @@ def compute_genesis_hash(session_seed: str | None = None) -> str:
         return INITIAL_PREV_HASH
     return hashlib.sha256(session_seed.encode("utf-8")).hexdigest()
 
+
 SECRET_PATTERNS: list[str] = [
     r"AIza[0-9A-Za-z-_]{35}",
     r"sk-[a-zA-Z0-9]{20,}",
@@ -28,38 +30,44 @@ SECRET_PATTERNS: list[str] = [
     r"Bearer\s+[a-zA-Z0-9_\-\.]+",
 ]
 
-EVENTS: frozenset[str] = frozenset({
-    "run_start",
-    "model_text",
-    "tool_call",
-    "tool_result",
-    "screenshot",
-    "gate",
-    "limit",
-    "switch",
-    "checkpoint",
-    "retry",
-    "kill",
-    "failsafe_abort",
-    "resumed",
-    "finish",
-    "max_steps",
-    "kill_switch_unavailable",
-})
+EVENTS: frozenset[str] = frozenset(
+    {
+        "run_start",
+        "model_text",
+        "tool_call",
+        "tool_result",
+        "screenshot",
+        "gate",
+        "limit",
+        "switch",
+        "checkpoint",
+        "retry",
+        "kill",
+        "failsafe_abort",
+        "resumed",
+        "finish",
+        "max_steps",
+        "kill_switch_unavailable",
+    }
+)
 
-SUPPRESSED_TOOLS: frozenset[str] = frozenset({
-    "paste_text",
-    "read_clipboard",
-    "paste_artifact",
-})
+SUPPRESSED_TOOLS: frozenset[str] = frozenset(
+    {
+        "paste_text",
+        "read_clipboard",
+        "paste_artifact",
+    }
+)
 
-TOOL_IDENTIFIER_KEYS: frozenset[str] = frozenset({
-    "tool",
-    "tool_name",
-    "name",
-    "action",
-    "function",
-})
+TOOL_IDENTIFIER_KEYS: frozenset[str] = frozenset(
+    {
+        "tool",
+        "tool_name",
+        "name",
+        "action",
+        "function",
+    }
+)
 
 
 def redact(text: str, limit: int = DEFAULT_REDACT_LIMIT) -> str:
@@ -108,9 +116,7 @@ def _is_suppressed_tool(name: Any) -> bool:
     return isinstance(name, str) and name in SUPPRESSED_TOOLS
 
 
-def _sanitize_fields(
-    event: str, fields: dict[str, Any], log_text: bool
-) -> dict[str, Any]:
+def _sanitize_fields(event: str, fields: dict[str, Any], log_text: bool) -> dict[str, Any]:
     """Sanitize fields according to log_text setting and redaction rules."""
     sanitized: dict[str, Any] = {}
 
@@ -181,9 +187,7 @@ class AuditLog:
                             self.seq += 1
                     except Exception:
                         self.seq += 1
-                    self.prev_hash = hashlib.sha256(
-                        line.encode("utf-8")
-                    ).hexdigest()
+                    self.prev_hash = hashlib.sha256(line.encode("utf-8")).hexdigest()
 
     def log(self, event: str, **fields: Any) -> dict[str, Any]:
         """Record an audit event, update the hash chain, and flush to disk."""

@@ -1,4 +1,5 @@
 """Tests for the loopbreaker module."""
+
 from __future__ import annotations
 
 import io
@@ -205,4 +206,3 @@ def test_loopbreaker_alternating_cycle_detected() -> None:
     assert reason is not None
     assert "Alternating screen cycle detected" in reason
     assert breaker.cycle_count == 3
-

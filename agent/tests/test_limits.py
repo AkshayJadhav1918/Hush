@@ -1,4 +1,5 @@
 """Tests for service usage limit reset waiting."""
+
 from __future__ import annotations
 
 import pytest
@@ -221,4 +222,3 @@ def test_default_chunk_seconds_is_one_second() -> None:
     assert sum(sleep_calls) == 60
     assert len(sleep_calls) == 60
     assert all(c == 1 for c in sleep_calls)
-

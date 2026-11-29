@@ -1,4 +1,5 @@
 """Desktop automation tools and screen interaction management."""
+
 from __future__ import annotations
 
 import io

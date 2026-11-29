@@ -3,6 +3,7 @@
 Without this, a laptop at 125% or 150% scaling reports a smaller virtual screen to Python
 than the physical one, so screenshots and clicks land in the wrong place.
 """
+
 from __future__ import annotations
 
 import sys

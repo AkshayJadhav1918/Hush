@@ -1,4 +1,5 @@
 """Demo project file generation utility."""
+
 from __future__ import annotations
 
 import os

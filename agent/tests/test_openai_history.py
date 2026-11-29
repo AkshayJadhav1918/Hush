@@ -1,4 +1,5 @@
 """Unit tests for converting Google GenAI history into strictly ordered OpenAI messages."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -242,5 +243,7 @@ def test_validation_checker_failures() -> None:
 
     # 4. Orphan tool message without assistant tool_calls
     orphan = [{"role": "tool", "tool_call_id": "call_0", "content": "result"}]
-    with pytest.raises(ValueError, match="Message index 0: unexpected tool message without preceding assistant tool_calls"):
+    with pytest.raises(
+        ValueError, match="Message index 0: unexpected tool message without preceding assistant tool_calls"
+    ):
         validate_openai_messages(orphan)

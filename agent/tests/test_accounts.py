@@ -1,4 +1,5 @@
 """Tests for Chrome profile account switcher."""
+
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -302,4 +303,3 @@ def test_switch_clears_clipboard_on_profile_switch(fake_chrome: str) -> None:
     switcher.confirmed = True
     switcher.switch("claude")
     assert cleared == [True]
-

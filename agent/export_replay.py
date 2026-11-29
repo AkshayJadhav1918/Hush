@@ -1,4 +1,5 @@
 """Export replay JSON from an audit log run."""
+
 from __future__ import annotations
 
 import json
@@ -150,9 +151,7 @@ def _build_summary(
 
     # Default fallback
     clean_parts = [
-        f"{k}={_format_value(v)}"
-        for k, v in fields.items()
-        if k not in ("text", "clipboard", "raw", "args")
+        f"{k}={_format_value(v)}" for k, v in fields.items() if k not in ("text", "clipboard", "raw", "args")
     ]
     detail = ", ".join(clean_parts[:3])
     base = f"Event {event}"
@@ -166,11 +165,7 @@ def export_replay(runs_dir: str, run_id_or_latest: str) -> str:
     if run_id_or_latest == "latest":
         if not os.path.exists(runs_dir) or not os.path.isdir(runs_dir):
             raise FileNotFoundError(f"No runs found in {runs_dir}")
-        entries = [
-            os.path.join(runs_dir, d)
-            for d in os.listdir(runs_dir)
-            if os.path.isdir(os.path.join(runs_dir, d))
-        ]
+        entries = [os.path.join(runs_dir, d) for d in os.listdir(runs_dir) if os.path.isdir(os.path.join(runs_dir, d))]
         if not entries:
             raise FileNotFoundError(f"No runs found in {runs_dir}")
         run_dir = max(entries, key=os.path.getmtime)

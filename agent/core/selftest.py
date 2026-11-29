@@ -10,6 +10,7 @@ Run one stage at a time so a failure points at exactly one thing:
     antigravity  open a scratch folder, send a prompt, see a file appear
     all          everything above, in order
 """
+
 from __future__ import annotations
 
 import datetime
@@ -60,8 +61,12 @@ def check_display() -> Result:
             pw = ctypes.windll.user32.GetSystemMetrics(0)
             ph = ctypes.windll.user32.GetSystemMetrics(1)
             if (pw, ph) != (w, h):
-                return Result("display", FAIL, f"{detail}; Windows reports {pw}x{ph}",
-                              "Display scaling is still mismatched. Set Windows scaling to 100% and retry.")
+                return Result(
+                    "display",
+                    FAIL,
+                    f"{detail}; Windows reports {pw}x{ph}",
+                    "Display scaling is still mismatched. Set Windows scaling to 100% and retry.",
+                )
             detail += f" (matches Windows {pw}x{ph})"
         except Exception:
             pass
@@ -75,8 +80,12 @@ def check_clipboard() -> Result:
         probe = "hush-selftest-" + os.urandom(4).hex()
         pyperclip.copy(probe)
         ok = pyperclip.paste() == probe
-        return Result("clipboard", PASS if ok else FAIL, "round trip " + ("ok" if ok else "mismatch"),
-                      "" if ok else "Close clipboard managers and retry.")
+        return Result(
+            "clipboard",
+            PASS if ok else FAIL,
+            "round trip " + ("ok" if ok else "mismatch"),
+            "" if ok else "Close clipboard managers and retry.",
+        )
     except Exception as exc:
         return Result("clipboard", FAIL, str(exc), "pip install pyperclip")
 
@@ -105,18 +114,32 @@ def check_tools() -> list[Result]:
     ag = find_antigravity_exe()
     gr = shutil.which("graphify")
     return [
-        Result("chrome installed", PASS if chrome else FAIL, chrome or "not found", "" if chrome else "Install Google Chrome."),
-        Result("antigravity installed", PASS if ag else FAIL, ag or "not found",
-               "" if ag else "Install Antigravity, or add it to PATH (antigravity or agy)."),
-        Result("graphify installed", PASS if gr else FAIL, gr or "not found",
-               "" if gr else "uv tool install graphifyy"),
+        Result(
+            "chrome installed",
+            PASS if chrome else FAIL,
+            chrome or "not found",
+            "" if chrome else "Install Google Chrome.",
+        ),
+        Result(
+            "antigravity installed",
+            PASS if ag else FAIL,
+            ag or "not found",
+            "" if ag else "Install Antigravity, or add it to PATH (antigravity or agy).",
+        ),
+        Result(
+            "graphify installed", PASS if gr else FAIL, gr or "not found", "" if gr else "uv tool install graphifyy"
+        ),
     ]
 
 
 def check_api_key() -> Result:
     ok = bool(os.getenv("GEMINI_API_KEY"))
-    return Result("GEMINI_API_KEY", PASS if ok else FAIL, "set" if ok else "missing",
-                  "" if ok else "set GEMINI_API_KEY=your_key (get one free at aistudio.google.com)")
+    return Result(
+        "GEMINI_API_KEY",
+        PASS if ok else FAIL,
+        "set" if ok else "missing",
+        "" if ok else "set GEMINI_API_KEY=your_key (get one free at aistudio.google.com)",
+    )
 
 
 def basic() -> list[Result]:
@@ -133,9 +156,17 @@ def check_model() -> list[Result]:
 
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     out: list[Result] = []
-    echo = types.Tool(function_declarations=[types.FunctionDeclaration(
-        name="echo", description="Echo text back.",
-        parameters=cast(Any, {"type": "OBJECT", "properties": {"text": {"type": "STRING"}}, "required": ["text"]}))])
+    echo = types.Tool(
+        function_declarations=[
+            types.FunctionDeclaration(
+                name="echo",
+                description="Echo text back.",
+                parameters=cast(
+                    Any, {"type": "OBJECT", "properties": {"text": {"type": "STRING"}}, "required": ["text"]}
+                ),
+            )
+        ]
+    )
     red = io.BytesIO()
     Image.new("RGB", (96, 96), (255, 0, 0)).save(red, format="PNG")
 
@@ -147,20 +178,34 @@ def check_model() -> list[Result]:
             working = name
             break
         except Exception as exc:
-            out.append(Result(f"model text ({name})", FAIL, str(exc)[:200],
-                              "Check the model name (GEMMA_MODEL env var) and that your key can use it."))
+            out.append(
+                Result(
+                    f"model text ({name})",
+                    FAIL,
+                    str(exc)[:200],
+                    "Check the model name (GEMMA_MODEL env var) and that your key can use it.",
+                )
+            )
     if not working:
         return out
 
     try:
         resp = client.models.generate_content(
-            model=working, contents="Call the echo tool with text 'hello'.",
-            config=types.GenerateContentConfig(tools=[echo]))
+            model=working,
+            contents="Call the echo tool with text 'hello'.",
+            config=types.GenerateContentConfig(tools=[echo]),
+        )
         cands = resp.candidates or []
         parts = (cands[0].content.parts or []) if cands and cands[0].content else []
         calls = [p.function_call for p in parts if getattr(p, "function_call", None)]
-        out.append(Result("model tool calls", PASS if calls else FAIL, "function call returned" if calls else "no function call",
-                          "" if calls else "This model may not support tool calling; set GEMMA_MODEL to one that does."))
+        out.append(
+            Result(
+                "model tool calls",
+                PASS if calls else FAIL,
+                "function call returned" if calls else "no function call",
+                "" if calls else "This model may not support tool calling; set GEMMA_MODEL to one that does.",
+            )
+        )
     except Exception as exc:
         out.append(Result("model tool calls", FAIL, str(exc)[:200]))
 
@@ -171,8 +216,14 @@ def check_model() -> list[Result]:
         ]
         resp = client.models.generate_content(model=working, contents=contents)
         text = (resp.text or "").strip().lower()
-        out.append(Result("model vision", PASS if "red" in text else FAIL, f"answered: {text[:40]!r}",
-                          "" if "red" in text else "Model may not accept images; Hush needs vision."))
+        out.append(
+            Result(
+                "model vision",
+                PASS if "red" in text else FAIL,
+                f"answered: {text[:40]!r}",
+                "" if "red" in text else "Model may not accept images; Hush needs vision.",
+            )
+        )
     except Exception as exc:
         out.append(Result("model vision", FAIL, str(exc)[:200]))
     return out
@@ -191,8 +242,14 @@ def check_chrome() -> list[Result]:
         d.ensure_browser()
         return [Result("chrome CDP", PASS, f"connected on port {d.port}, profile {d.profile_dir}")]
     except Exception as exc:
-        return [Result("chrome CDP", FAIL, str(exc)[:300],
-                       "Close all Chrome windows using that profile, then retry. Make sure Playwright is installed.")]
+        return [
+            Result(
+                "chrome CDP",
+                FAIL,
+                str(exc)[:300],
+                "Close all Chrome windows using that profile, then retry. Make sure Playwright is installed.",
+            )
+        ]
     finally:
         d.close()
 
@@ -206,8 +263,14 @@ def _check_chat(app: str) -> list[Result]:
         page = d.navigate_app(app)
         text = d._latest_reply_text(page, d.selectors[app])
         ok = done and "pong" in text.lower()
-        return [Result(f"{app} chat", PASS if ok else FAIL, f"reply: {text.strip()[:60]!r}",
-                       "" if ok else f"Run: python orchestrator.py --doctor-ui   (shows which {app} selectors are stale)")]
+        return [
+            Result(
+                f"{app} chat",
+                PASS if ok else FAIL,
+                f"reply: {text.strip()[:60]!r}",
+                "" if ok else f"Run: python orchestrator.py --doctor-ui   (shows which {app} selectors are stale)",
+            )
+        ]
     except Exception as exc:
         return [Result(f"{app} chat", FAIL, str(exc)[:300], "Run: python orchestrator.py --doctor-ui")]
     finally:
@@ -230,10 +293,17 @@ def check_antigravity() -> list[Result]:
         ag.submit_prompt("Create a file named hello.txt in this folder containing exactly: hi")
         ag.wait_completion(folder, stable_seconds=15, timeout_seconds=240)
         made = os.path.isfile(os.path.join(folder, "hello.txt"))
-        return [Result("antigravity prompt", PASS if made else FAIL,
-                       "hello.txt was created" if made else "no file appeared",
-                       "" if made else "Run: python orchestrator.py --calibrate  (re-record the agent input position), "
-                                       "or approve any permission dialog in Antigravity.")]
+        return [
+            Result(
+                "antigravity prompt",
+                PASS if made else FAIL,
+                "hello.txt was created" if made else "no file appeared",
+                ""
+                if made
+                else "Run: python orchestrator.py --calibrate  (re-record the agent input position), "
+                "or approve any permission dialog in Antigravity.",
+            )
+        ]
     except Exception as exc:
         return [Result("antigravity prompt", FAIL, str(exc)[:300], "Run: python orchestrator.py --calibrate")]
 
@@ -271,8 +341,10 @@ def run_selftest(stage: str = "basic", out_dir: str | None = None) -> int:
 
     failed = [r for r in results if r.status == FAIL]
     print("\n" + "-" * 70)
-    print(f"{sum(r.status == PASS for r in results)} passed, {len(failed)} failed, "
-          f"{sum(r.status == SKIP for r in results)} skipped")
+    print(
+        f"{sum(r.status == PASS for r in results)} passed, {len(failed)} failed, "
+        f"{sum(r.status == SKIP for r in results)} skipped"
+    )
     target = out_dir or os.path.join(os.path.dirname(AGENT_DIR), "verification")
     try:
         os.makedirs(target, exist_ok=True)

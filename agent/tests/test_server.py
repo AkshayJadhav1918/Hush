@@ -1,4 +1,5 @@
 """Control-server API tests (no subprocess is started)."""
+
 import pytest
 
 pytest.importorskip("fastapi")
@@ -78,10 +79,14 @@ def test_human_answer_roundtrip(tmp_path, monkeypatch):
     mgr = runner.RunManager()
     mgr._run_id = run_id
     mgr._proc = subprocess.Popen(
-        [sys.executable, "-c", script], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT, text=True,
+        [sys.executable, "-c", script],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
     )
     import threading
+
     threading.Thread(target=mgr._reader, args=(mgr._proc,), daemon=True).start()
     time.sleep(0.5)
     assert mgr.status()["question"] is None  # no gate logged yet

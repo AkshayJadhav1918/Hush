@@ -1,4 +1,5 @@
 """Tests for core.tool_schema definitions and Google GenAI tool building."""
+
 from __future__ import annotations
 
 import importlib

@@ -1,4 +1,5 @@
 """Unit tests for the Notifier class and human intervention gating."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -52,6 +53,7 @@ def test_push_calls_injected_post_with_redacted_bytes_and_timeout() -> None:
 
 def test_push_handles_network_exceptions_silently() -> None:
     """Verify push catches any exception during HTTP request and returns False."""
+
     def failing_post(*args: Any, **kwargs: Any) -> None:
         raise RuntimeError("Connection dropped")
 
@@ -94,6 +96,7 @@ def test_ask_human_pushes_logs_gate_and_reads_input() -> None:
 
 def test_auto_answer_returns_canned_response_without_reading_input() -> None:
     """Verify auto_answer bypasses input_fn entirely."""
+
     def uncalled_input() -> str:
         raise AssertionError("input_fn must not be called when auto_answer is set")
 
@@ -188,5 +191,3 @@ def test_generate_random_topic() -> None:
     assert t1.startswith("hush-")
     assert len(t1) >= 30
     assert t1 != t2
-
-

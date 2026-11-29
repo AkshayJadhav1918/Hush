@@ -1,4 +1,5 @@
 """Unit tests for BrowserDriver lifecycle and wait_done polling."""
+
 import subprocess
 from unittest.mock import MagicMock, patch
 
@@ -25,9 +26,11 @@ def test_ensure_browser_terminates_proc_on_playwright_failure(monkeypatch: pytes
 
 def test_wait_done_respects_killswitch(monkeypatch: pytest.MonkeyPatch) -> None:
     """Verify wait_done polling checks kill event and aborts promptly (A-011)."""
+
     class MockKill:
         def __init__(self) -> None:
             self.checks = 0
+
         def is_set(self) -> bool:
             self.checks += 1
             return self.checks >= 2

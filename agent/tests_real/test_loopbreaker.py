@@ -1,4 +1,5 @@
 """Real desktop test: Perceptual loop breaker on static vs changed screen frames."""
+
 import io
 
 from PIL import Image, ImageDraw
@@ -41,7 +42,7 @@ def test_real_loopbreaker_static_and_progress_tuning() -> None:
 
     base_lines = [
         "def process_booking(booking_id: str) -> bool:",
-        "    \"\"\"Validate and persist customer photo session.\"\"\"",
+        '    """Validate and persist customer photo session."""',
         "    if not booking_id:",
         "        return False",
     ]

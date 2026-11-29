@@ -1,4 +1,5 @@
 """Unit tests for Hush CLI parser and entrypoint."""
+
 from __future__ import annotations
 
 import os
@@ -75,18 +76,20 @@ def test_parse_args_resume_flag() -> None:
 
 
 def test_parse_args_all_flags() -> None:
-    args = parse_args([
-        "portfolio",
-        "--demo",
-        "--demo-limit",
-        "--demo-answer",
-        "PostgreSQL",
-        "--account-switch",
-        "--i-accept-account-switch-terms",
-        "--log-text",
-        "--max-steps",
-        "42",
-    ])
+    args = parse_args(
+        [
+            "portfolio",
+            "--demo",
+            "--demo-limit",
+            "--demo-answer",
+            "PostgreSQL",
+            "--account-switch",
+            "--i-accept-account-switch-terms",
+            "--log-text",
+            "--max-steps",
+            "42",
+        ]
+    )
     assert args.idea == ["portfolio"]
     assert args.demo is True
     assert args.demo_limit is True
@@ -97,7 +100,9 @@ def test_parse_args_all_flags() -> None:
     assert args.max_steps == 42
 
 
-def test_main_help_exits_zero_without_api_key(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_main_help_exits_zero_without_api_key(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     with pytest.raises(SystemExit) as exc_info:
@@ -194,14 +199,18 @@ def test_parse_args_provider() -> None:
         parse_args(["some", "idea", "--provider", "unsupported"])
 
 
-def test_main_provider_routing_default_gemma(tmp_path: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_main_provider_routing_default_gemma(
+    tmp_path: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     fake_runs = str(tmp_path / "runs")
     monkeypatch.setattr("core.cli.RUNS_DIR", fake_runs)
     monkeypatch.setattr("core.constants.RUNS_DIR", fake_runs)
     monkeypatch.setenv("GEMINI_API_KEY", "mock-gemini-key")
 
-    with patch("core.model_client.ModelClient", return_value=FakeModel()) as mock_client_cls, \
-         patch("core.loop.run_loop", return_value=EXIT_OK) as mock_loop:
+    with (
+        patch("core.model_client.ModelClient", return_value=FakeModel()) as mock_client_cls,
+        patch("core.loop.run_loop", return_value=EXIT_OK) as mock_loop,
+    ):
         code = main(
             ["test", "gemma", "flow"],
             desktop_factory=lambda **kw: FakeDesktop(),
@@ -224,14 +233,18 @@ def test_main_provider_routing_default_gemma(tmp_path: Any, monkeypatch: pytest.
     assert "PROVIDER: gemma / gemma-4-26b-a4b-it" in captured.out
 
 
-def test_main_provider_routing_openai(tmp_path: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_main_provider_routing_openai(
+    tmp_path: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     fake_runs = str(tmp_path / "runs")
     monkeypatch.setattr("core.cli.RUNS_DIR", fake_runs)
     monkeypatch.setattr("core.constants.RUNS_DIR", fake_runs)
     monkeypatch.setenv("OPENAI_API_KEY", "mock-openai-key")
 
-    with patch("core.openai_client.OpenAIModelClient", return_value=FakeModel()) as mock_openai_cls, \
-         patch("core.loop.run_loop", return_value=EXIT_OK) as mock_loop:
+    with (
+        patch("core.openai_client.OpenAIModelClient", return_value=FakeModel()) as mock_openai_cls,
+        patch("core.loop.run_loop", return_value=EXIT_OK) as mock_loop,
+    ):
         code = main(
             ["test", "openai", "flow", "--provider", "openai"],
             desktop_factory=lambda **kw: FakeDesktop(),
@@ -253,22 +266,28 @@ def test_main_provider_routing_openai(tmp_path: Any, monkeypatch: pytest.MonkeyP
     assert "PROVIDER: openai / gpt-4o" in captured.out
 
 
-def test_main_demo_mode_prints_provider(tmp_path: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_main_demo_mode_prints_provider(
+    tmp_path: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     fake_runs = str(tmp_path / "runs")
     monkeypatch.setattr("core.cli.RUNS_DIR", fake_runs)
     monkeypatch.setattr("core.constants.RUNS_DIR", fake_runs)
     monkeypatch.setenv("GEMINI_API_KEY", "mock-gemini-key")
     monkeypatch.setenv("OPENAI_API_KEY", "mock-openai-key")
 
-    with patch("core.model_client.ModelClient", return_value=FakeModel()), \
-         patch("core.loop.run_loop", return_value=EXIT_OK):
+    with (
+        patch("core.model_client.ModelClient", return_value=FakeModel()),
+        patch("core.loop.run_loop", return_value=EXIT_OK),
+    ):
         code = main(["test", "demo", "--demo", "--demo-answer", "sqlite"])
         assert code == EXIT_OK
     captured = capsys.readouterr()
     assert "DEMO MODE: simulated desktop, real gemma calls" in captured.out
 
-    with patch("core.openai_client.OpenAIModelClient", return_value=FakeModel()), \
-         patch("core.loop.run_loop", return_value=EXIT_OK):
+    with (
+        patch("core.openai_client.OpenAIModelClient", return_value=FakeModel()),
+        patch("core.loop.run_loop", return_value=EXIT_OK),
+    ):
         code = main(["test", "demo", "--demo", "--provider", "openai", "--demo-answer", "sqlite"])
         assert code == EXIT_OK
     captured = capsys.readouterr()
@@ -277,7 +296,10 @@ def test_main_demo_mode_prints_provider(tmp_path: Any, monkeypatch: pytest.Monke
 
 # --- J-001 Regression Tests ---
 
-def test_main_demo_missing_gemini_api_key_exits_error(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+
+def test_main_demo_missing_gemini_api_key_exits_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     code = main(["--demo", "--demo-answer", "SQLite", "a modern task board application"])
     assert code == EXIT_ERROR
@@ -289,7 +311,9 @@ def test_main_demo_missing_gemini_api_key_exits_error(monkeypatch: pytest.Monkey
     ) in captured.out
 
 
-def test_main_demo_bare_missing_gemini_api_key_exits_error(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_main_demo_bare_missing_gemini_api_key_exits_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     code = main(["--demo"])
     assert code == EXIT_ERROR
@@ -301,7 +325,9 @@ def test_main_demo_bare_missing_gemini_api_key_exits_error(monkeypatch: pytest.M
     ) in captured.out
 
 
-def test_main_real_missing_gemini_api_key_exits_error(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_main_real_missing_gemini_api_key_exits_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     code = main(["build", "something"])
     assert code == EXIT_ERROR
@@ -313,7 +339,9 @@ def test_main_real_missing_gemini_api_key_exits_error(monkeypatch: pytest.Monkey
     ) in captured.out
 
 
-def test_main_openai_missing_api_key_exits_error(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_main_openai_missing_api_key_exits_error(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     code = main(["build", "something", "--provider", "openai"])
     assert code == EXIT_ERROR
@@ -326,6 +354,7 @@ def test_main_openai_missing_api_key_exits_error(monkeypatch: pytest.MonkeyPatch
 
 
 # --- A-018 Regression Tests ---
+
 
 def test_exit_code_constants() -> None:
     import core.constants as constants
@@ -358,12 +387,15 @@ def test_main_maps_exit_codes_consistently(tmp_path: Any, monkeypatch: pytest.Mo
 
 # --- Provider and Model Validation Tests ---
 
+
 def test_main_unknown_provider_cli_exits_error() -> None:
     code = main(["some", "idea", "--provider", "unsupported"])
     assert code == EXIT_ERROR
 
 
-def test_main_unknown_provider_bypassing_parse_args(tmp_path: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_main_unknown_provider_bypassing_parse_args(
+    tmp_path: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     fake_runs = str(tmp_path / "runs")
     monkeypatch.setattr("core.cli.RUNS_DIR", fake_runs)
     fake_args = MagicMock(

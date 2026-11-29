@@ -2,6 +2,7 @@
 
 Run:  python -m server.app   (from the agent/ directory)
 """
+
 from __future__ import annotations
 
 import logging
@@ -222,6 +223,7 @@ def doctor() -> dict[str, Any]:
 
 
 if os.path.isdir(DIST_DIR):
+
     @app.get("/")
     def root() -> FileResponse:
         return FileResponse(os.path.join(DIST_DIR, "app.html"))

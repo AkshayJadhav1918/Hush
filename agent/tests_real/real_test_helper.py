@@ -1,4 +1,5 @@
 """Helper utilities for real desktop automated smoke tests."""
+
 from __future__ import annotations
 
 import datetime

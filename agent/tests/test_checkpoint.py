@@ -1,4 +1,5 @@
 """Unit tests for checkpoint persistence and run state management."""
+
 from __future__ import annotations
 
 import datetime

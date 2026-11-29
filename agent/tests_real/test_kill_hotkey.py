@@ -1,4 +1,5 @@
 """Real desktop test: Global kill hotkey (Ctrl+Alt+K) -> Exit code 3."""
+
 import ctypes
 import sys
 import time
@@ -35,7 +36,9 @@ def test_real_desktop_kill_hotkey() -> None:
 
     # 2. If not triggered programmatically (e.g., non-interactive console), allow operator press
     if not switch.is_set() and sys.stdin.isatty():
-        print("\n[!] Programmatic key injection bypassed. Please press Ctrl+Alt+K on your physical keyboard now (5s window)...")
+        print(
+            "\n[!] Programmatic key injection bypassed. Please press Ctrl+Alt+K on your physical keyboard now (5s window)..."
+        )
         start = time.time()
         while time.time() - start < 5.0:
             if switch.is_set():

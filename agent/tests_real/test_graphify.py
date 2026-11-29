@@ -1,4 +1,5 @@
 """Real desktop test: Graphify AST graph build, incremental update, and stall alert."""
+
 import os
 import shutil
 import tempfile

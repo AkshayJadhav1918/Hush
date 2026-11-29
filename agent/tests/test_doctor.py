@@ -1,4 +1,5 @@
 """Unit tests for Hush environment doctor."""
+
 from __future__ import annotations
 
 import os

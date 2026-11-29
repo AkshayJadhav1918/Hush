@@ -1,4 +1,5 @@
 """Chrome profile account switcher with safety constraints and rate limits."""
+
 import os
 import subprocess
 import time
@@ -123,6 +124,7 @@ class AccountSwitcher:
         else:
             try:
                 import pyperclip
+
                 pyperclip.copy("")
             except Exception:
                 pass

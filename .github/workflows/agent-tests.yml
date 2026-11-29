@@ -32,7 +32,9 @@ jobs:
           pip install -r agent/requirements-dev.txt
       - name: Lint (ruff)
         working-directory: agent
-        run: ruff check .
+        run: |
+          ruff check .
+          ruff format --check .
       - name: Type check (mypy)
         working-directory: agent
         run: mypy core server

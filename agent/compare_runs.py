@@ -1,4 +1,5 @@
 """Compare two agent runs by analyzing their tamper-evident audit logs."""
+
 from __future__ import annotations
 
 import argparse
@@ -168,12 +169,8 @@ def format_table(
     ]
 
     if price_in is not None and price_out is not None:
-        cost_a = (run_a.prompt_tokens * price_in / 1_000_000.0) + (
-            run_a.completion_tokens * price_out / 1_000_000.0
-        )
-        cost_b = (run_b.prompt_tokens * price_in / 1_000_000.0) + (
-            run_b.completion_tokens * price_out / 1_000_000.0
-        )
+        cost_a = (run_a.prompt_tokens * price_in / 1_000_000.0) + (run_a.completion_tokens * price_out / 1_000_000.0)
+        cost_b = (run_b.prompt_tokens * price_in / 1_000_000.0) + (run_b.completion_tokens * price_out / 1_000_000.0)
         rows.append(("cost", f"${cost_a:.4f}", f"${cost_b:.4f}"))
 
     col1_hdr = "Metric"
@@ -212,15 +209,11 @@ def compare_runs(
 
     ok_a, count_a, err_a = verify_chain(path_a)
     if not ok_a:
-        raise ValueError(
-            f"Audit log verification failed for '{run_id_a}': {err_a} at line {count_a}"
-        )
+        raise ValueError(f"Audit log verification failed for '{run_id_a}': {err_a} at line {count_a}")
 
     ok_b, count_b, err_b = verify_chain(path_b)
     if not ok_b:
-        raise ValueError(
-            f"Audit log verification failed for '{run_id_b}': {err_b} at line {count_b}"
-        )
+        raise ValueError(f"Audit log verification failed for '{run_id_b}': {err_b} at line {count_b}")
 
     metrics_a = parse_audit_log(path_a, fallback_run_id=run_id_a)
     metrics_b = parse_audit_log(path_b, fallback_run_id=run_id_b)
@@ -243,9 +236,7 @@ def main(argv: list[str] | None = None) -> int:
     if argv is None:
         argv = sys.argv[1:]
 
-    parser = argparse.ArgumentParser(
-        description="Compare two agent runs by analyzing their audit logs."
-    )
+    parser = argparse.ArgumentParser(description="Compare two agent runs by analyzing their audit logs.")
     parser.add_argument("run_id_a", help="First run ID or path to audit log")
     parser.add_argument("run_id_b", help="Second run ID or path to audit log")
     parser.add_argument(

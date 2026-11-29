@@ -1,4 +1,5 @@
 """Real desktop test: Push notification via ntfy.sh and human verification confirmation."""
+
 import os
 import sys
 import time
@@ -29,8 +30,12 @@ def test_real_desktop_ntfy_push() -> None:
     confirmed = False
     if sys.stdin.isatty():
         try:
-            ans = input(f"\n[?] Push sent to https://ntfy.sh/{topic}. Did it arrive on your device? [Y/n]: ").strip().lower()
-            confirmed = (ans in ("y", "yes", ""))
+            ans = (
+                input(f"\n[?] Push sent to https://ntfy.sh/{topic}. Did it arrive on your device? [Y/n]: ")
+                .strip()
+                .lower()
+            )
+            confirmed = ans in ("y", "yes", "")
         except Exception:
             confirmed = False
     else:
